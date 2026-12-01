@@ -34,6 +34,19 @@ const DosenModal = ({ isOpen, isEdit, form, onChange, onClose, onSubmit }) => {
               required
             />
           </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Max SKS</label>
+            <input
+              type="number"
+              name="max_sks"
+              value={form.max_sks || ""}
+              onChange={onChange}
+              placeholder="Contoh: 12"
+              className="w-full border rounded px-3 py-2"
+              required
+            />
+          </div>
+
           <div className="flex justify-end space-x-2 pt-2">
             <Button type="button" variant="secondary" onClick={onClose}>
               Batal

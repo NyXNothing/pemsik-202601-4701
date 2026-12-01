@@ -1,6 +1,11 @@
-// Utils/Hooks/useKelas.jsx
-import { useQuery } from "@tanstack/react-query";
-import { getAllKelas } from "@/Utils/Apis/KelasApi";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getAllKelas,
+  storeKelas,
+  updateKelas,
+  deleteKelas,
+} from "@/Utils/Apis/KelasApi";
+import { toastSuccess, toastError } from "@/Utils/Helpers/ToastHelpers";
 
 export const useKelas = () =>
   useQuery({
@@ -8,3 +13,38 @@ export const useKelas = () =>
     queryFn: getAllKelas,
     select: (res) => res?.data ?? [],
   });
+
+export const useStoreKelas = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: storeKelas,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["kelas"] });
+      toastSuccess("Kelas berhasil ditambahkan");
+    },
+    onError: () => toastError("Gagal menambahkan kelas"),
+  });
+};
+
+export const useUpdateKelas = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }) => updateKelas(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["kelas"] });
+    },
+    onError: () => toastError("Gagal memperbarui kelas"),
+  });
+};
+
+export const useDeleteKelas = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteKelas,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["kelas"] });
+      toastSuccess("Kelas berhasil dihapus");
+    },
+    onError: () => toastError("Gagal menghapus kelas"),
+  });
+};

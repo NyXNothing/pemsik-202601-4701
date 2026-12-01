@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Card from "@/Pages/Admin/Components/Card";
 import Heading from "@/Pages/Admin/Components/Heading";
 import Button from "@/Pages/Admin/Components/Button";
@@ -6,51 +6,39 @@ import TableRencanaStudi from "./TableRencanaStudi";
 import ModalRencanaStudi from "./ModalRencanaStudi";
 import { useAuthStateContext } from "@/Utils/Contexts/AuthContext";
 import {
-  getAllKelas,
-  storeKelas,
-  updateKelas,
-  deleteKelas,
-} from "@/Utils/Apis/KelasApi";
-import { getAllDosen } from "@/Utils/Apis/DosenApi";
-import { getAllMahasiswa } from "@/Utils/Apis/MahasiswaApi";
-import { getAllMataKuliah } from "@/Utils/Apis/MataKuliahApi";
+  useKelas,
+  useStoreKelas,
+  useUpdateKelas,
+  useDeleteKelas,
+} from "@/Utils/Hooks/useKelas";
+import { useDosen } from "@/Utils/Hooks/useDosen";
+import { useMahasiswa } from "@/Utils/Hooks/useMahasiswa";
+import { useMataKuliah } from "@/Utils/Hooks/useMataKuliah";
 import { confirmDelete } from "@/Utils/Helpers/SwalHelpers";
 import { toastSuccess, toastError } from "@/Utils/Helpers/ToastHelpers";
 
 const RencanaStudi = () => {
   const { user } = useAuthStateContext();
-  const [kelas, setKelas] = useState([]);
-  const [dosen, setDosen] = useState([]);
-  const [mahasiswa, setMahasiswa] = useState([]);
-  const [mataKuliah, setMataKuliah] = useState([]);
+
+  // Fetch data menggunakan React Query Hooks
+  const { data: kelas = [] } = useKelas();
+  const { data: dosenResult = { data: [] } } = useDosen();
+  const dosen = dosenResult.data || [];
+  const { data: mhsResult = { data: [] } } = useMahasiswa();
+  const mahasiswa = mhsResult.data || [];
+  const { data: mkResult = { data: [] } } = useMataKuliah();
+  const mataKuliah = mkResult.data || [];
+
+
+  // Mutasi Kelas
+  const { mutate: storeKelas } = useStoreKelas();
+  const { mutate: updateKelas } = useUpdateKelas();
+  const { mutate: deleteKelas } = useDeleteKelas();
 
   const [selectedMhs, setSelectedMhs] = useState({});
   const [selectedDsn, setSelectedDsn] = useState({});
-
   const [form, setForm] = useState({ mata_kuliah_id: "", dosen_id: "" });
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const fetchData = async () => {
-    try {
-      const [resKelas, resDosen, resMahasiswa, resMataKuliah] =
-        await Promise.all([
-          getAllKelas(),
-          getAllDosen(),
-          getAllMahasiswa(),
-          getAllMataKuliah(),
-        ]);
-      setKelas(resKelas.data || []);
-      setDosen(resDosen.data || []);
-      setMahasiswa(resMahasiswa.data || []);
-      setMataKuliah(resMataKuliah.data || []);
-    } catch (err) {
-      toastError("Gagal mengambil data rencana studi");
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const mataKuliahSudahDipakai = kelas.map((k) => k.mata_kuliah_id);
   const mataKuliahBelumAdaKelas = mataKuliah.filter(
@@ -60,7 +48,7 @@ const RencanaStudi = () => {
   const getMaxSks = (id) => mahasiswa.find((m) => m.id === id)?.max_sks || 0;
   const getDosenMaxSks = (id) => dosen.find((d) => d.id === id)?.max_sks || 0;
 
-  const handleAddMahasiswa = async (kelasItem, mhsId) => {
+  const handleAddMahasiswa = (kelasItem, mhsId) => {
     if (!mhsId) {
       toastError("Pilih mahasiswa terlebih dahulu");
       return;
@@ -71,7 +59,9 @@ const RencanaStudi = () => {
 
     const totalSksMahasiswa = kelas
       .filter((k) => k.mahasiswa_ids?.includes(mhsId))
-      .map((k) => Number(mataKuliah.find((mk) => mk.id === k.mata_kuliah_id)?.sks || 0))
+      .map((k) =>
+        Number(mataKuliah.find((mk) => mk.id === k.mata_kuliah_id)?.sks || 0)
+      )
       .reduce((acc, curr) => acc + curr, 0);
 
     const maxSks = getMaxSks(mhsId);
@@ -91,24 +81,32 @@ const RencanaStudi = () => {
       mahasiswa_ids: [...(kelasItem.mahasiswa_ids || []), mhsId],
     };
 
-    await updateKelas(kelasItem.id, updated);
-    toastSuccess("Mahasiswa ditambahkan");
-    setSelectedMhs((prev) => ({ ...prev, [kelasItem.id]: "" }));
-    fetchData();
+    updateKelas(
+      { id: kelasItem.id, data: updated },
+      {
+        onSuccess: () => {
+          toastSuccess("Mahasiswa ditambahkan");
+          setSelectedMhs((prev) => ({ ...prev, [kelasItem.id]: "" }));
+        },
+      }
+    );
   };
 
-  const handleDeleteMahasiswa = async (kelasItem, mhsId) => {
+  const handleDeleteMahasiswa = (kelasItem, mhsId) => {
     const updated = {
       ...kelasItem,
       mahasiswa_ids: (kelasItem.mahasiswa_ids || []).filter((id) => id !== mhsId),
     };
 
-    await updateKelas(kelasItem.id, updated);
-    toastSuccess("Mahasiswa dihapus");
-    fetchData();
+    updateKelas(
+      { id: kelasItem.id, data: updated },
+      {
+        onSuccess: () => toastSuccess("Mahasiswa dihapus"),
+      }
+    );
   };
 
-  const handleChangeDosen = async (kelasItem) => {
+  const handleChangeDosen = (kelasItem) => {
     const dsnId = selectedDsn[kelasItem.id];
     if (!dsnId) {
       toastError("Pilih dosen terlebih dahulu");
@@ -137,18 +135,20 @@ const RencanaStudi = () => {
       dosen_id: dsnId,
     };
 
-    await updateKelas(kelasItem.id, updated);
-    toastSuccess("Dosen pengampu diperbarui");
-    setSelectedDsn((prev) => ({ ...prev, [kelasItem.id]: "" }));
-    fetchData();
+    updateKelas(
+      { id: kelasItem.id, data: updated },
+      {
+        onSuccess: () => {
+          toastSuccess("Dosen pengampu diperbarui");
+          setSelectedDsn((prev) => ({ ...prev, [kelasItem.id]: "" }));
+        },
+      }
+    );
   };
 
-
-  const handleDeleteKelas = async (kelasId) => {
-    confirmDelete(async () => {
-      await deleteKelas(kelasId);
-      toastSuccess("Kelas dihapus");
-      fetchData();
+  const handleDeleteKelas = (kelasId) => {
+    confirmDelete(() => {
+      deleteKelas(kelasId);
     });
   };
 
@@ -157,17 +157,35 @@ const RencanaStudi = () => {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.mata_kuliah_id || !form.dosen_id) {
       toastError("Form tidak lengkap");
       return;
     }
-    await storeKelas({ ...form, mahasiswa_ids: [] });
+
+    // Cek total SKS yang sudah diampu dosen terpilih
+    const matkul = mataKuliah.find((m) => m.id === form.mata_kuliah_id);
+    const sks = Number(matkul?.sks || 0);
+
+    const totalSksDosen = kelas
+      .filter((k) => k.dosen_id === form.dosen_id)
+      .map((k) =>
+        Number(mataKuliah.find((mk) => mk.id === k.mata_kuliah_id)?.sks || 0)
+      )
+      .reduce((acc, curr) => acc + curr, 0);
+
+    const maxSksDosen = getDosenMaxSks(form.dosen_id);
+
+    if (maxSksDosen > 0 && totalSksDosen + sks > maxSksDosen) {
+      toastError(`SKS dosen melebihi batas maksimal (${maxSksDosen})`);
+      return;
+    }
+
+    storeKelas({ ...form, mahasiswa_ids: [] });
     setIsModalOpen(false);
-    toastSuccess("Kelas ditambahkan");
-    fetchData();
   };
+
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });

@@ -1,7 +1,7 @@
 import axios from "@/Utils/AxiosInstance";
 
 // Ambil semua mata kuliah
-export const getAllMataKuliah = () => axios.get("/MataKuliah");
+export const getAllMataKuliah = (params = {}) => axios.get("/Matakuliah", { params });
 
 // Ambil satu mata kuliah
 export const getMataKuliah = (id) => axios.get(`/MataKuliah/${id}`);

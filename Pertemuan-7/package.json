@@ -3,13 +3,15 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "scripts": {
+    "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "serve": "node merge-json.cjs && json-server --watch db.json --port 3001"
+    "merge": "node merge-json.cjs",
+    "serve": "json-server --watch db.json --port 3001"
   },
+
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-query-devtools": "^5.108.4",

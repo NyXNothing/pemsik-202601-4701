@@ -1,4 +1,3 @@
-// Dashboard.jsx
 import React from "react";
 import {
   BarChart, Bar,
@@ -10,11 +9,19 @@ import {
 } from "recharts";
 
 import { useChartData } from "@/Utils/Hooks/useChart";
+import { useMahasiswa } from "@/Utils/Hooks/useMahasiswa";
+import { useDosen } from "@/Utils/Hooks/useDosen";
+import { useMataKuliah } from "@/Utils/Hooks/useMataKuliah";
+import { useKelas } from "@/Utils/Hooks/useKelas";
 
 const COLORS = ["#8884d8", "#82ca9d", "#ffc658", "#ff8042", "#8dd1e1"];
 
 const Dashboard = () => {
   const { data = {}, isLoading } = useChartData();
+  const { data: mhsRes = { total: 0 } } = useMahasiswa({ _limit: 1 });
+  const { data: dsnRes = { total: 0 } } = useDosen({ _limit: 1 });
+  const { data: mkRes = { total: 0 } } = useMataKuliah({ _limit: 1 });
+  const { data: kelasList = [] } = useKelas();
 
   const {
     students = [],
@@ -30,8 +37,29 @@ const Dashboard = () => {
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-gray-800">Dashboard Statistik</h2>
 
+      {/* Pengembangan: 4 Kartu Ringkasan Total Data */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
+          <p className="text-sm text-gray-500">Total Mahasiswa</p>
+          <p className="text-2xl font-bold text-gray-800">{mhsRes.total}</p>
+        </div>
+        <div className="bg-white p-4 rounded-lg shadow border-l-4 border-emerald-500">
+          <p className="text-sm text-gray-500">Total Dosen</p>
+          <p className="text-2xl font-bold text-gray-800">{dsnRes.total}</p>
+        </div>
+        <div className="bg-white p-4 rounded-lg shadow border-l-4 border-amber-500">
+          <p className="text-sm text-gray-500">Total Mata Kuliah</p>
+          <p className="text-2xl font-bold text-gray-800">{mkRes.total}</p>
+        </div>
+        <div className="bg-white p-4 rounded-lg shadow border-l-4 border-purple-500">
+          <p className="text-sm text-gray-500">Total Kelas Aktif</p>
+          <p className="text-2xl font-bold text-gray-800">{kelasList.length}</p>
+        </div>
+      </div>
+
+      {/* 5 Chart Visualisasi Data */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 1. BarChart: Mahasiswa per Fakultas */}
+        {/* 1. BarChart */}
         <div className="bg-white p-4 rounded-lg shadow">
           <h3 className="text-lg font-semibold mb-4">Jumlah Mahasiswa per Fakultas</h3>
           <ResponsiveContainer width="100%" height={300}>
@@ -40,27 +68,37 @@ const Dashboard = () => {
               <XAxis dataKey="faculty" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="count" fill="#8884d8" />
+              <Legend />
+              <Bar dataKey="count" name="Mahasiswa" fill="#8884d8" />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        {/* 2. PieChart: Rasio Gender */}
+        {/* 2. PieChart */}
         <div className="bg-white p-4 rounded-lg shadow">
           <h3 className="text-lg font-semibold mb-4">Rasio Gender Mahasiswa</h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie data={genderRatio} dataKey="count" nameKey="gender" cx="50%" cy="50%" outerRadius={80}>
-                {genderRatio.map((entry, index) => (
+              <Pie
+                data={genderRatio}
+                dataKey="count"
+                nameKey="gender"
+                cx="50%"
+                cy="50%"
+                outerRadius={100}
+                label
+              >
+                {genderRatio.map((_, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
               <Tooltip />
+              <Legend />
             </PieChart>
           </ResponsiveContainer>
         </div>
 
-        {/* 3. LineChart: Tren Pendaftaran */}
+        {/* 3. LineChart */}
         <div className="bg-white p-4 rounded-lg shadow">
           <h3 className="text-lg font-semibold mb-4">Tren Pendaftaran per Tahun</h3>
           <ResponsiveContainer width="100%" height={300}>
@@ -69,42 +107,39 @@ const Dashboard = () => {
               <XAxis dataKey="year" />
               <YAxis />
               <Tooltip />
-              <Line type="monotone" dataKey="total" stroke="#82ca9d" />
+              <Legend />
+              <Line type="monotone" dataKey="total" name="Total Pendaftar" stroke="#82ca9d" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </div>
 
-        {/* 4. AreaChart: Distribusi Nilai */}
+        {/* 4. AreaChart */}
         <div className="bg-white p-4 rounded-lg shadow">
           <h3 className="text-lg font-semibold mb-4">Distribusi Nilai Mata Kuliah</h3>
           <ResponsiveContainer width="100%" height={300}>
-            <AreaChart data={lecturerRanks}>
-              <defs>
-                <linearGradient id="colorLecturer" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8884d8" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#8884d8" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="rank" />
-              <YAxis />
+            <AreaChart data={gradeDistribution}>
               <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="subject" />
+              <YAxis />
               <Tooltip />
-              <Area type="monotone" dataKey="count" stroke="#8884d8" fillOpacity={1} fill="url(#colorLecturer)" />
+              <Legend />
+              <Area type="monotone" dataKey="A" stackId="1" stroke="#8884d8" fill="#8884d8" />
+              <Area type="monotone" dataKey="B" stackId="1" stroke="#82ca9d" fill="#82ca9d" />
+              <Area type="monotone" dataKey="C" stackId="1" stroke="#ffc658" fill="#ffc658" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
 
-        {/* 5. RadarChart: Jabatan Fungsional Dosen */}
+        {/* 5. RadarChart */}
         <div className="bg-white p-4 rounded-lg shadow lg:col-span-2">
           <h3 className="text-lg font-semibold mb-4">Jabatan Fungsional Dosen</h3>
           <ResponsiveContainer width="100%" height={320}>
-            <RadarChart cx="50%" cy="50%" outerRadius="80%" data={gradeDistribution}>
+            <RadarChart cx="50%" cy="50%" outerRadius="80%" data={lecturerRanks}>
               <PolarGrid />
-              <PolarAngleAxis dataKey="subject" />
+              <PolarAngleAxis dataKey="rank" />
               <PolarRadiusAxis />
-              <Radar name="A" dataKey="A" stroke="#8884d8" fill="#8884d8" fillOpacity={0.6} />
-              <Radar name="B" dataKey="B" stroke="#82ca9d" fill="#82ca9d" fillOpacity={0.4} />
-              <Radar name="C" dataKey="C" stroke="#ffc658" fill="#ffc658" fillOpacity={0.3} />
+              <Radar name="Jumlah Dosen" dataKey="count" stroke="#8884d8" fill="#8884d8" fillOpacity={0.6} />
+              <Tooltip />
               <Legend />
             </RadarChart>
           </ResponsiveContainer>

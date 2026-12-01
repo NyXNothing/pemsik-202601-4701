@@ -1,44 +1,58 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Card from "@/Pages/Admin/Components/Card";
 import Heading from "@/Pages/Admin/Components/Heading";
 import Button from "@/Pages/Admin/Components/Button";
 import MataKuliahModal from "./MataKuliahModal";
 import MataKuliahTable from "./MataKuliahTable";
 import { confirmDelete, confirmUpdate } from "@/Utils/Helpers/SwalHelpers";
-import {
-  getAllMataKuliah,
-  storeMataKuliah,
-  updateMataKuliah,
-  deleteMataKuliah,
-} from "@/Utils/Apis/MataKuliahApi";
-import { toastSuccess, toastError } from "@/Utils/Helpers/ToastHelpers";
+import { toastError } from "@/Utils/Helpers/ToastHelpers";
 import { useAuthStateContext } from "@/Utils/Contexts/AuthContext";
+import {
+  useMataKuliah,
+  useStoreMataKuliah,
+  useUpdateMataKuliah,
+  useDeleteMataKuliah,
+} from "@/Utils/Hooks/useMataKuliah";
 
 const emptyForm = { id: "", kode: "", nama: "", sks: "" };
 
 const MataKuliah = () => {
   const { user } = useAuthStateContext();
-  const [mataKuliah, setMataKuliah] = useState([]);
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(5);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("name");
+  const [sortOrder, setSortOrder] = useState("asc");
+
+  const { data: result = { data: [], total: 0 } } = useMataKuliah({
+    q: search,
+    _sort: sortBy,
+    _order: sortOrder,
+    _page: page,
+    _limit: limit,
+  });
+
+  const { data: mataKuliah = [] } = result;
+  const totalPages = Math.max(Math.ceil(result.total / limit), 1);
+
+  const { mutate: store } = useStoreMataKuliah();
+  const { mutate: update } = useUpdateMataKuliah();
+  const { mutate: remove } = useDeleteMataKuliah();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
-  const fetchMataKuliah = async () => {
-    try {
-      const res = await getAllMataKuliah();
-      setMataKuliah(res.data);
-    } catch (err) {
-      toastError("Gagal mengambil data mata kuliah");
-    }
-  };
-
-  useEffect(() => {
-    fetchMataKuliah();
-  }, []);
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const resetForm = () => {
+    setForm(emptyForm);
+    setIsEdit(false);
+    setIsModalOpen(false);
   };
 
   const openAddModal = () => {
@@ -48,12 +62,17 @@ const MataKuliah = () => {
   };
 
   const openEditModal = (mk) => {
-    setForm({ id: mk.id, kode: mk.kode, nama: mk.nama, sks: mk.sks });
+    setForm({
+      id: mk.id,
+      kode: mk.kode || mk.code || "",
+      nama: mk.nama || mk.name || "",
+      sks: mk.sks || "",
+    });
     setIsEdit(true);
     setIsModalOpen(true);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     if (!form.kode || !form.nama || !form.sks) {
@@ -61,47 +80,27 @@ const MataKuliah = () => {
       return;
     }
 
+    const payload = { ...form, name: form.nama, code: form.kode, sks: Number(form.sks) };
+
     if (isEdit) {
-      confirmUpdate(async () => {
-        try {
-          await updateMataKuliah(form.id, form);
-          toastSuccess("Mata kuliah berhasil diperbarui");
-          setForm(emptyForm);
-          setIsEdit(false);
-          setIsModalOpen(false);
-          fetchMataKuliah();
-        } catch (err) {
-          toastError("Gagal memperbarui mata kuliah");
-        }
+      confirmUpdate(() => {
+        update({ id: form.id, data: payload });
+        resetForm();
       });
     } else {
-      const exists = mataKuliah.find((m) => m.kode === form.kode);
+      const exists = mataKuliah.find((m) => (m.kode || m.code) === form.kode);
       if (exists) {
         toastError("Kode mata kuliah sudah terdaftar!");
         return;
       }
-
-      try {
-        await storeMataKuliah(form);
-        toastSuccess("Mata kuliah berhasil ditambahkan");
-        setForm(emptyForm);
-        setIsModalOpen(false);
-        fetchMataKuliah();
-      } catch (err) {
-        toastError("Gagal menambahkan mata kuliah");
-      }
+      store(payload);
+      resetForm();
     }
   };
 
-  const handleDelete = async (id) => {
-    confirmDelete(async () => {
-      try {
-        await deleteMataKuliah(id);
-        toastSuccess("Mata kuliah berhasil dihapus");
-        fetchMataKuliah();
-      } catch (err) {
-        toastError("Gagal menghapus mata kuliah");
-      }
+  const handleDelete = (id) => {
+    confirmDelete(() => {
+      remove(id);
     });
   };
 
@@ -118,6 +117,55 @@ const MataKuliah = () => {
           )}
         </div>
 
+        {/* Search, Sort & Limit */}
+        <div className="flex flex-wrap gap-2 mb-4">
+          <input
+            type="text"
+            placeholder="Cari mata kuliah/kode..."
+            className="border px-3 py-1 rounded flex-grow"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value);
+              setPage(1);
+            }}
+            className="border px-3 py-1 rounded"
+          >
+            <option value="name">Sort by Nama</option>
+            <option value="code">Sort by Kode</option>
+            <option value="sks">Sort by SKS</option>
+          </select>
+          <select
+            value={sortOrder}
+            onChange={(e) => {
+              setSortOrder(e.target.value);
+              setPage(1);
+            }}
+            className="border px-3 py-1 rounded"
+          >
+            <option value="asc">Asc</option>
+            <option value="desc">Desc</option>
+          </select>
+          <select
+            value={limit}
+            onChange={(e) => {
+              setLimit(Number(e.target.value));
+              setPage(1);
+            }}
+            className="border px-3 py-1 rounded"
+          >
+            <option value={5}>5 / halaman</option>
+            <option value={10}>10 / halaman</option>
+            <option value={25}>25 / halaman</option>
+          </select>
+        </div>
+
         {user?.permission?.includes("matakuliah.read") && (
           <MataKuliahTable
             data={mataKuliah}
@@ -125,6 +173,29 @@ const MataKuliah = () => {
             onDelete={handleDelete}
           />
         )}
+
+        {/* Pagination */}
+        <div className="flex justify-between items-center mt-4">
+          <p className="text-sm text-gray-600">
+            Halaman {page} dari {totalPages}
+          </p>
+          <div className="flex gap-2">
+            <button
+              className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              disabled={page <= 1}
+            >
+              Prev
+            </button>
+            <button
+              className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
+              onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+              disabled={page >= totalPages}
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </Card>
 
       <MataKuliahModal

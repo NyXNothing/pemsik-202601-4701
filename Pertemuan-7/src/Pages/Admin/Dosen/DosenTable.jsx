@@ -11,6 +11,7 @@ const DosenTable = ({ data = [], onEdit, onDelete }) => {
           <th className="py-2 px-4 text-left">NIDN</th>
           <th className="py-2 px-4 text-left">Nama Dosen</th>
           <th className="py-2 px-4 text-center">Aksi</th>
+          <th className="py-2 px-4 text-center">Max SKS</th>
         </tr>
       </thead>
       <tbody>
@@ -30,6 +31,7 @@ const DosenTable = ({ data = [], onEdit, onDelete }) => {
                 </Button>
               )}
             </td>
+            <td className="py-2 px-4 text-center">{dsn.max_sks || 0}</td>
           </tr>
         ))}
       </tbody>

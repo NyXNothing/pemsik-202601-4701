@@ -131,19 +131,16 @@
       "mahasiswa_ids": [
         "1",
         "2",
-        "3",
-        "4",
-        "5"
+        "4"
       ]
     }
   ],
   "Mahasiswa": [
     {
       "id": "1",
-      "nim": "M001",
       "name": "Andi",
-      "max_sks": 17,
-      "nama": "Ando"
+      "nim": "M001",
+      "max_sks": 18
     },
     {
       "id": "2",
