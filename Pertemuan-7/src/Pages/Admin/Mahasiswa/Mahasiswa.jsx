@@ -18,8 +18,11 @@ import {
 } from "@/Utils/Apis/MahasiswaApi";
 
 import { toastSuccess } from "@/Utils/Helpers/ToastHelpers";
+import {useAuthStateContext} from "@/Utils/Contexts/AuthContext";
+
 
 const Mahasiswa = () => {
+  const { user } = useAuthStateContext();
   const navigate = useNavigate();
   const [mahasiswa, setMahasiswa] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -102,16 +105,18 @@ const Mahasiswa = () => {
           <Heading as="h2" className="mb-0 text-left">
             Daftar Mahasiswa
           </Heading>
-
+        {user.permission.includes("mahasiswa.create") && (
           <Button onClick={openAddModal}>+ Tambah Mahasiswa</Button>
+        )}
         </div>
-
+        {user.permission.includes("mahasiswa.read") && (  
         <MahasiswaTable
           data={mahasiswa}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)} // sesuaikan juga
         />
+        )}
       </Card>
 
       <MahasiswaModal

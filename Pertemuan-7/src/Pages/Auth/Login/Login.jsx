@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { login } from "@/Utils/Apis/AuthApi";
+
 
 import Input from "@/Pages/Auth/Components/Input";
 import Label from "@/Pages/Auth/Components/Label";
@@ -13,8 +15,11 @@ import { dummyUser } from "@/Data/Dummy";
 
 import { toastSuccess, toastError } from "@/Utils/Helpers/ToastHelpers";
 
+import { useAuthStateContext } from "@/Utils/Contexts/AuthContext";
+
 const Login = () => {
   const navigate = useNavigate();
+  const { user, setUser } = useAuthStateContext();
 
   // 1. Tambahkan state 'form' untuk menyimpan input email dan password
   const [form, setForm] = useState({
@@ -30,18 +35,22 @@ const Login = () => {
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const { email, password } = form;
+if (user) return <Navigate to="/admin" />;
 
-    if (email === dummyUser.email && password === dummyUser.password) {
-      localStorage.setItem("user", JSON.stringify(dummyUser));
-      toastSuccess("Login berhasil!");
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const user = await login(form.email, form.password); // login = axios.get('/users?email=')
+    setUser(user); // ini akan simpan ke context + localStorage
+    toastSuccess("Login berhasil");
+
+    setTimeout(() => {
       navigate("/admin/dashboard");
-    } else {
-      toastError("Email atau password salah!");
-    }
-  };
+    }, 10); // beri waktu React update context
+  } catch (err) {
+    toastError(err.message);
+  }
+};
 
   return (
     <Card className="max-w-md">
