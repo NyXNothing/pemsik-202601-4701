@@ -99,40 +99,174 @@
   "Dosen": [
     {
       "id": "1",
+      "nidn": "0610018501",
       "name": "Slamet",
       "max_sks": 12
     },
     {
       "id": "2",
+      "nidn": "0615048802",
       "name": "Tini",
       "max_sks": 10
     },
     {
       "id": "3",
+      "nidn": "0620078203",
       "name": "Udin",
       "max_sks": 14
     },
     {
       "id": "4",
+      "nidn": "0605119004",
       "name": "Vina",
       "max_sks": 16
     },
     {
       "id": "5",
+      "nidn": "0612098705",
       "name": "Wawan",
       "max_sks": 8
+    },
+    {
+      "id": "6",
+      "nidn": "0628039106",
+      "name": "Razor",
+      "max_sks": 8
+    },
+    {
+      "id": "7",
+      "nidn": "0614089207",
+      "name": "Gita",
+      "max_sks": 8
+    },
+    {
+      "id": "8",
+      "nidn": "0603028408",
+      "name": "Dr. Hendra Wijaya, M.Kom",
+      "max_sks": 16
+    },
+    {
+      "id": "9",
+      "nidn": "0619058909",
+      "name": "Siti Rahmawati, M.T",
+      "max_sks": 12
+    },
+    {
+      "id": "10",
+      "nidn": "0625108610",
+      "name": "Agus Pratama, M.Cs",
+      "max_sks": 14
+    },
+    {
+      "id": "11",
+      "nidn": "0608129311",
+      "name": "Dewi Lestari, M.Kom",
+      "max_sks": 12
+    },
+    {
+      "id": "12",
+      "nidn": "0617068112",
+      "name": "Prof. Dr. Bambang Supriyadi",
+      "max_sks": 16
+    },
+    {
+      "id": "13",
+      "nidn": "0622019413",
+      "name": "Rizky Ramadhan, M.T.I",
+      "max_sks": 10
+    },
+    {
+      "id": "14",
+      "nidn": "0611048514",
+      "name": "Nurul Hidayah, M.Sc",
+      "max_sks": 12
+    },
+    {
+      "id": "15",
+      "nidn": "0629088815",
+      "name": "Fajar Nugroho, M.Kom",
+      "max_sks": 14
+    },
+    {
+      "id": "16",
+      "nidn": "0604039116",
+      "name": "Intan Permatasari, M.T",
+      "max_sks": 12
+    },
+    {
+      "id": "17",
+      "nidn": "0616078317",
+      "name": "Dr. Eko Prasetyo, M.Cs",
+      "max_sks": 16
+    },
+    {
+      "id": "18",
+      "nidn": "0627119518",
+      "name": "Aulia Putri, M.Kom",
+      "max_sks": 10
+    },
+    {
+      "id": "19",
+      "nidn": "0609028719",
+      "name": "Dimas Saputra, M.T",
+      "max_sks": 12
+    },
+    {
+      "id": "20",
+      "nidn": "0621099020",
+      "name": "Ratna Sari, M.Kom",
+      "max_sks": 12
+    },
+    {
+      "id": "21",
+      "nidn": "0613058421",
+      "name": "Arif Budiman, M.Eng",
+      "max_sks": 14
+    },
+    {
+      "id": "22",
+      "nidn": "0624129222",
+      "name": "Mega Utami, M.Cs",
+      "max_sks": 10
+    },
+    {
+      "id": "23",
+      "nidn": "0607068923",
+      "name": "Yusuf Maulana, M.Kom",
+      "max_sks": 12
+    },
+    {
+      "id": "24",
+      "nidn": "0618108624",
+      "name": "Dr. Sri Wahyuni, M.T",
+      "max_sks": 16
+    },
+    {
+      "id": "25",
+      "nidn": "0630019325",
+      "name": "Bayu Setiawan, M.Kom",
+      "max_sks": 12
     }
   ],
   "Kelas": [
     {
       "id": "1",
       "mata_kuliah_id": "1",
-      "dosen_id": "1",
+      "dosen_id": "2",
       "mahasiswa_ids": [
         "1",
         "2",
-        "4"
+        "4",
+        "15"
       ]
+    },
+    {
+      "mata_kuliah_id": "XpHm76-",
+      "dosen_id": "8",
+      "mahasiswa_ids": [
+        "9"
+      ],
+      "id": "w_joTLZ"
     }
   ],
   "Mahasiswa": [
@@ -260,18 +394,203 @@
   "MataKuliah": [
     {
       "id": "1",
+      "kode": "MK001",
+      "nama": "Algoritma dan Pemrograman",
+      "sks": 3,
       "name": "Algoritma dan Pemrograman",
-      "sks": 3
+      "code": "MK001"
     },
     {
       "id": "2",
+      "kode": "MK002",
+      "nama": "Basis Data",
+      "sks": 3,
       "name": "Basis Data",
-      "sks": 3
+      "code": "MK002"
     },
     {
       "id": "3",
+      "kode": "MK004",
+      "nama": "Jaringan Komputer",
+      "sks": 2,
       "name": "Jaringan Komputer",
-      "sks": 2
+      "code": "MK004"
+    },
+    {
+      "id": "XpHm76-",
+      "kode": "MK003",
+      "nama": "Cyber Security",
+      "sks": 6,
+      "name": "Cyber Security",
+      "code": "MK003"
+    },
+    {
+      "id": "LVY19uD",
+      "kode": "MK005",
+      "nama": "Matematika Diskrit",
+      "sks": 2,
+      "name": "Matematika Diskrit",
+      "code": "MK005"
+    },
+    {
+      "id": "qiHi4Zy",
+      "kode": "MK006",
+      "nama": "Techno",
+      "sks": 4,
+      "name": "Techno",
+      "code": "MK006"
+    },
+    {
+      "id": "UmnNjUc",
+      "kode": "MK007",
+      "nama": "Pemrograman Sisi Klien",
+      "sks": 6,
+      "name": "Pemrograman Sisi Klien",
+      "code": "MK007"
+    },
+    {
+      "id": "VnA1Ska",
+      "kode": "MK008",
+      "nama": "Pemrograman Sisi Server",
+      "sks": 4,
+      "name": "Pemrograman Sisi Server",
+      "code": "MK008"
+    },
+    {
+      "id": "RtiqvIS",
+      "kode": "MK009",
+      "nama": "Data Mining",
+      "sks": 2,
+      "name": "Data Mining",
+      "code": "MK009"
+    },
+    {
+      "id": "H26OZcB",
+      "kode": "MK010",
+      "nama": "Kecerdasan Buatan",
+      "sks": 4,
+      "name": "Kecerdasan Buatan",
+      "code": "MK010"
+    },
+    {
+      "id": "mLZmd3j",
+      "kode": "MK011",
+      "nama": "Manajemen Proyek Teknologi Informasi",
+      "sks": 4,
+      "name": "Manajemen Proyek Teknologi Informasi",
+      "code": "MK011"
+    },
+    {
+      "id": "UskR0sr",
+      "kode": "MK012",
+      "nama": "Kriptografi",
+      "sks": 2,
+      "name": "Kriptografi",
+      "code": "MK012"
+    },
+    {
+      "id": "jQQmr91",
+      "kode": "MK013",
+      "nama": "Sistem Terdistribusi",
+      "sks": 4,
+      "name": "Sistem Terdistribusi",
+      "code": "MK013"
+    },
+    {
+      "id": "QkcbnBm",
+      "kode": "MK014",
+      "nama": "Otomata Dan Teori",
+      "sks": 3,
+      "name": "Otomata Dan Teori",
+      "code": "MK014"
+    },
+    {
+      "id": "ZaAL_1w",
+      "kode": "MK015",
+      "nama": "Pemrograman Berorientasi Objek",
+      "sks": 4,
+      "name": "Pemrograman Berorientasi Objek",
+      "code": "MK015"
+    },
+    {
+      "id": "uA2WSxa",
+      "kode": "MK016",
+      "nama": "Pemrograman Web Lanjut",
+      "sks": 2,
+      "name": "Pemrograman Web Lanjut",
+      "code": "MK016"
+    },
+    {
+      "id": "1oLLicH",
+      "kode": "MK017",
+      "nama": "Pembelajaran Mesin",
+      "sks": 3,
+      "name": "Pembelajaran Mesin",
+      "code": "MK017"
+    },
+    {
+      "id": "1Qvlk4D",
+      "kode": "MK018",
+      "nama": "Sistem Basis Data",
+      "sks": 2,
+      "name": "Sistem Basis Data",
+      "code": "MK018"
+    },
+    {
+      "id": "J3OQYKM",
+      "kode": "MK019",
+      "nama": "Rangkaian Logika Digital",
+      "sks": 3,
+      "name": "Rangkaian Logika Digital",
+      "code": "MK019"
+    },
+    {
+      "id": "xwy_0Fc",
+      "kode": "MK020",
+      "nama": "Literasi Informasi",
+      "sks": 2,
+      "name": "Literasi Informasi",
+      "code": "MK020"
+    },
+    {
+      "id": "KR2na2e",
+      "kode": "MK021",
+      "nama": "Bahasa Inggris",
+      "sks": 2,
+      "name": "Bahasa Inggris",
+      "code": "MK021"
+    },
+    {
+      "id": "4zxDwYW",
+      "kode": "MK022",
+      "nama": "Probabilitas Dan Statistik",
+      "sks": 3,
+      "name": "Probabilitas Dan Statistik",
+      "code": "MK022"
+    },
+    {
+      "id": "S8lmpP8",
+      "kode": "MK023",
+      "nama": "Logika Informatika",
+      "sks": 3,
+      "name": "Logika Informatika",
+      "code": "MK023"
+    },
+    {
+      "id": "OHWF83T",
+      "kode": "MK024",
+      "nama": "Rekayasa Perangkat Lunak",
+      "sks": 3,
+      "name": "Rekayasa Perangkat Lunak",
+      "code": "MK024"
+    },
+    {
+      "id": "84zYCSi",
+      "kode": "MK025",
+      "nama": "Sistem Operasi",
+      "sks": 3,
+      "name": "Sistem Operasi",
+      "code": "MK025"
     }
   ],
   "user": [

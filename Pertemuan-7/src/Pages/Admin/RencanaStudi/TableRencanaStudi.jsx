@@ -1,5 +1,6 @@
 import Button from "@/Pages/Admin/Components/Button";
 import Select from "@/Pages/Admin/Components/Select";
+import { useAuthStateContext } from "@/Utils/Contexts/AuthContext";
 
 export default function TableRencanaStudi({
   kelas,
@@ -15,6 +16,10 @@ export default function TableRencanaStudi({
   handleChangeDosen,
   handleDeleteKelas,
 }) {
+  const { user } = useAuthStateContext();
+  const canUpdate = user?.permission?.includes("rencana-studi.update");
+  const canDelete = user?.permission?.includes("rencana-studi.delete");
+
   return (
     <div className="space-y-6">
       {kelas.map((kls) => {
@@ -38,26 +43,33 @@ export default function TableRencanaStudi({
                   </strong>
                 </p>
               </div>
+
+              {/* ✅ 3. Dropdown Ganti Dosen & Hapus Kelas hanya muncul jika punya izin */}
               <div className="flex items-center gap-2">
-                <Select
-                  value={selectedDsn[kls.id] || ""}
-                  onChange={(e) =>
-                    setSelectedDsn({ ...selectedDsn, [kls.id]: e.target.value })
-                  }
-                  size="sm"
-                  className="w-48"
-                >
-                  <option value="">-- Ganti Dosen --</option>
-                  {dosen.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name || d.nama}
-                    </option>
-                  ))}
-                </Select>
-                <Button size="sm" onClick={() => handleChangeDosen(kls)}>
-                  Simpan
-                </Button>
-                {mhsInClass.length === 0 && (
+                {canUpdate && (
+                  <>
+                    <Select
+                      value={selectedDsn[kls.id] || ""}
+                      onChange={(e) =>
+                        setSelectedDsn({ ...selectedDsn, [kls.id]: e.target.value })
+                      }
+                      size="sm"
+                      className="w-48"
+                    >
+                      <option value="">-- Ganti Dosen --</option>
+                      {dosen.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name || d.nama}
+                        </option>
+                      ))}
+                    </Select>
+                    <Button size="sm" onClick={() => handleChangeDosen(kls)}>
+                      Simpan
+                    </Button>
+                  </>
+                )}
+
+                {canDelete && (
                   <Button
                     size="sm"
                     variant="danger"
@@ -76,7 +88,8 @@ export default function TableRencanaStudi({
                   <th className="py-2 px-4 text-left">Nama</th>
                   <th className="py-2 px-4 text-left">NIM</th>
                   <th className="py-2 px-4 text-center">Total SKS</th>
-                  <th className="py-2 px-4 text-center">Aksi</th>
+                  {/* ✅ 4. Kolom Aksi hanya muncul jika canUpdate */}
+                  {canUpdate && <th className="py-2 px-4 text-center">Aksi</th>}
                 </tr>
               </thead>
               <tbody>
@@ -84,12 +97,11 @@ export default function TableRencanaStudi({
                   mhsInClass.map((m, i) => {
                     const totalSks = kelas
                       .filter((k) => (k.mahasiswa_ids || []).includes(m.id))
-                      .map(
-                        (k) =>
-                          Number(
-                            mataKuliah.find((mk) => mk.id === k.mata_kuliah_id)
-                              ?.sks || 0
-                          )
+                      .map((k) =>
+                        Number(
+                          mataKuliah.find((mk) => mk.id === k.mata_kuliah_id)
+                            ?.sks || 0
+                        )
                       )
                       .reduce((a, b) => a + b, 0);
 
@@ -102,22 +114,24 @@ export default function TableRencanaStudi({
                         <td className="py-2 px-4">{m.name || m.nama}</td>
                         <td className="py-2 px-4">{m.nim}</td>
                         <td className="py-2 px-4 text-center">{totalSks}</td>
-                        <td className="py-2 px-4 text-center">
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() => handleDeleteMahasiswa(kls, m.id)}
-                          >
-                            Hapus
-                          </Button>
-                        </td>
+                        {canUpdate && (
+                          <td className="py-2 px-4 text-center">
+                            <Button
+                              size="sm"
+                              variant="danger"
+                              onClick={() => handleDeleteMahasiswa(kls, m.id)}
+                            >
+                              Hapus
+                            </Button>
+                          </td>
+                        )}
                       </tr>
                     );
                   })
                 ) : (
                   <tr>
                     <td
-                      colSpan="5"
+                      colSpan={canUpdate ? "5" : "4"}
                       className="py-3 px-4 text-center italic text-gray-500"
                     >
                       Belum ada mahasiswa.
@@ -127,29 +141,33 @@ export default function TableRencanaStudi({
               </tbody>
             </table>
 
-            <div className="flex items-center gap-2 px-4 py-3 border-t bg-gray-50">
-              <Select
-                value={selectedMhs[kls.id] || ""}
-                onChange={(e) =>
-                  setSelectedMhs({ ...selectedMhs, [kls.id]: e.target.value })
-                }
-                size="sm"
-                className="w-56"
-              >
-                <option value="">-- Pilih Mahasiswa --</option>
-                {mahasiswa.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name || m.nama} ({m.nim})
-                  </option>
-                ))}
-              </Select>
-              <Button
-                size="sm"
-                onClick={() => handleAddMahasiswa(kls, selectedMhs[kls.id])}
-              >
-                Tambah Mahasiswa
-              </Button>
-            </div>
+            {/* ✅ 5. Bar Tambah Mahasiswa di bawah tabel hanya muncul jika canUpdate */}
+            {canUpdate && (
+              <div className="flex items-center gap-2 px-4 py-3 border-t bg-gray-50">
+                <Select
+                  value={selectedMhs[kls.id] || ""}
+                  onChange={(e) =>
+                    setSelectedMhs({ ...selectedMhs, [kls.id]: e.target.value })
+                  }
+                  size="sm"
+                  className="w-56"
+                >
+                  <option value="">-- Pilih Mahasiswa --</option>
+                  {mahasiswa.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name || m.nama} ({m.nim})
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  size="sm"
+                  className="whitespace-nowrap"
+                  onClick={() => handleAddMahasiswa(kls, selectedMhs[kls.id])}
+                >
+                  Tambah Mahasiswa
+                </Button>
+              </div>
+            )}
           </div>
         );
       })}
